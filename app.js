@@ -11,7 +11,7 @@
     groom: "予安",
     bride: "知夏",
 
-    // 建议保留时区，方便“记进日历”和倒计时计算。
+    // 建议保留时区，方便倒计时和日期显示计算。
     date: "2026-12-28T18:18:00+08:00",
     timeZone: "Asia/Shanghai",
     lunar: "丙午年 · 冬月",
@@ -817,113 +817,6 @@
   }
 
   /* ==========================================================================
-     日历与地址
-     ========================================================================== */
-
-  function escapeIcsText(value) {
-    return String(value ?? "")
-      .replace(/\\/g, "\\\\")
-      .replace(/\r?\n/g, "\\n")
-      .replace(/,/g, "\\,")
-      .replace(/;/g, "\\;");
-  }
-
-  function formatIcsDate(date) {
-    return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-  }
-
-  function initActions() {
-    const calendarButton = $("[data-add-calendar]");
-    const copyButton = $("[data-copy-address]");
-
-    if (calendarButton) {
-      calendarButton.addEventListener("click", () => {
-        if (!eventDateIsValid) {
-          showToast("日期格式好像不对，请检查 app.js 里的 date。", 4200);
-          return;
-        }
-
-        try {
-          const start = new Date(CONFIG.date);
-          const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
-          const lines = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//YuHun Engagement//CN",
-            "CALSCALE:GREGORIAN",
-            "METHOD:PUBLISH",
-            "BEGIN:VEVENT",
-            `UID:yu-hun-${dateInfo.serial}@local`,
-            `DTSTAMP:${formatIcsDate(new Date())}`,
-            `DTSTART:${formatIcsDate(start)}`,
-            `DTEND:${formatIcsDate(end)}`,
-            `SUMMARY:${escapeIcsText(`${getGroom()} & ${getBride()}的订婚喜宴`)}`,
-            `LOCATION:${escapeIcsText(`${CONFIG.venue}，${CONFIG.address}`)}`,
-            `DESCRIPTION:${escapeIcsText("我们订婚啦，欢迎来吃席！")}`,
-            "END:VEVENT",
-            "END:VCALENDAR",
-          ];
-
-          const blob = new Blob([`${lines.join("\r\n")}\r\n`], { type: "text/calendar;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = `engagement-${dateInfo.serial}.ics`;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-          showToast("日历文件已下载，打开就能添加。");
-        } catch (error) {
-          console.warn("生成日历文件失败。", error);
-          showToast("日历生成失败了，请稍后再试。", 3600);
-        }
-      });
-    }
-
-    if (copyButton) {
-      copyButton.addEventListener("click", async () => {
-        const text = `${CONFIG.venue}，${CONFIG.address}`;
-
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(text);
-            showToast("地址已复制，可以发给同行的人啦。");
-            return;
-          }
-        } catch (error) {
-          // 剪贴板 API 可能被浏览器拦截，继续用下面的降级方案。
-        }
-
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.top = "0";
-        textarea.style.left = "-9999px";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        textarea.setSelectionRange(0, textarea.value.length);
-
-        let copied = false;
-        try {
-          copied = document.execCommand("copy");
-        } catch (error) {
-          copied = false;
-        }
-        textarea.remove();
-
-        if (copied) {
-          showToast("地址已复制，可以发给同行的人啦。");
-        } else {
-          showToast(`复制没成功，请手动复制：${text}`, 5200);
-        }
-      });
-    }
-  }
-
-  /* ==========================================================================
      启动
      ========================================================================== */
 
@@ -938,7 +831,6 @@
     initReveal();
 
     const confetti = initConfetti();
-    initActions();
     initWishes(confetti.fire);
 
     window.setInterval(() => {

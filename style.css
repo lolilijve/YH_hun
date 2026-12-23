@@ -264,34 +264,6 @@ body::after {
   box-shadow: 1px 1px 0 var(--ink);
 }
 
-.btn--paper {
-  background-color: var(--paper);
-  border-color: var(--ink);
-  box-shadow: 4px 4px 0 var(--gold);
-}
-
-.btn--paper:hover {
-  background-color: var(--paper-light);
-  box-shadow: 6px 6px 0 var(--gold);
-}
-
-.btn--paper:active {
-  translate: 2px 2px;
-  box-shadow: 2px 2px 0 var(--gold);
-}
-
-.btn--ghost {
-  background-color: transparent;
-  color: var(--paper);
-  border-color: rgba(255, 242, 216, 0.5);
-}
-
-.btn--ghost:hover {
-  color: var(--ink);
-  background-color: var(--paper);
-  border-color: var(--ink);
-}
-
 .btn--gold {
   background-color: var(--gold);
   border-color: var(--ink);
@@ -1507,12 +1479,6 @@ body::after {
   overflow-wrap: anywhere;
 }
 
-.banquet__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
 .banquet__note {
   margin: 22px 0 0;
   color: rgba(255, 242, 216, 0.82);
@@ -2637,14 +2603,6 @@ body::after {
 
   .info-row dd > strong {
     font-size: 1.3rem;
-  }
-
-  .banquet__actions {
-    gap: 12px;
-  }
-
-  .banquet__actions .btn {
-    flex: 1 1 140px;
   }
 
   .schedule__item {
