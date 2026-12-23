@@ -4,14 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#c6231a">
-  <meta name="description" content="予安与知夏的订婚喜宴，2026.12.28，欢迎来吃席。">
-  <title>予安 &amp; 知夏的订婚喜宴 · 2026.12.28</title>
+  <meta name="description" content="订婚喜宴邀请函。">
+  <title>订婚喜宴</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c6231a'/%3E%3Ctext x='32' y='46' font-size='42' text-anchor='middle' fill='%23fff2d8' font-family='KaiTi,serif'%3E%E5%9B%8D%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js', 'config-pending');</script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="config-notice" data-config-notice role="status" aria-live="polite">
+    <div class="config-notice__card">
+      <span class="config-notice__seal" aria-hidden="true">囍</span>
+      <p class="config-notice__title" data-config-title>喜帖加载中…</p>
+      <p class="config-notice__text" data-config-text>正在读取 config.json…</p>
+      <p class="config-notice__hint" data-config-hint hidden>请确认 config.json 与 index.html 放在同一目录、格式正确，并通过本地服务器或线上地址访问本页。</p>
+    </div>
+  </div>
 
   <!-- 装饰图标 -->
   <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -45,9 +54,9 @@
       <a class="brand" href="#top" aria-label="回到页面顶部">
         <span class="brand__seal" aria-hidden="true">囍</span>
         <span class="brand__names">
-          <span data-bind="groom">予安</span>
+          <span data-bind="groom"></span>
           <span class="brand__amp" aria-hidden="true">&amp;</span>
-          <span data-bind="bride">知夏</span>
+          <span data-bind="bride"></span>
         </span>
       </a>
       <nav class="site-nav" aria-label="页面导航">
@@ -78,7 +87,7 @@
             <span class="hero__kicker-en">THE ENGAGEMENT BANQUET</span>
             <span class="hero__kicker-cn">喜事发生 · 请君入席</span>
           </p>
-          <p class="hero__edition">VOL. 01 <span aria-hidden="true">/</span> <span data-bind="year">2026</span></p>
+          <p class="hero__edition">VOL. 01 <span aria-hidden="true">/</span> <span data-bind="year"></span></p>
         </div>
 
         <div class="hero__stage">
@@ -95,33 +104,33 @@
               </p>
 
               <h1 class="ticket__names" id="hero-title">
-                <span class="ticket__name" data-bind="groom">予安</span>
+                <span class="ticket__name" data-bind="groom"></span>
                 <span class="ticket__amp" aria-hidden="true">&amp;</span>
                 <span class="sr-only">与</span>
-                <span class="ticket__name" data-bind="bride">知夏</span>
+                <span class="ticket__name" data-bind="bride"></span>
               </h1>
 
               <div class="ticket__details">
                 <div class="ticket__detail">
                   <span class="ticket__detail-label">日子 / DATE</span>
-                  <strong data-bind="dateDot">2026.12.28</strong>
-                  <span><span data-bind="weekday">星期一</span> · <span data-bind="lunar">丙午年 · 冬月</span></span>
+                  <strong data-bind="dateDot"></strong>
+                  <span><span data-bind="weekday"></span> · <span data-bind="lunar"></span></span>
                 </div>
                 <div class="ticket__detail">
                   <span class="ticket__detail-label">时辰 / TIME</span>
-                  <strong data-bind="time">18:18</strong>
+                  <strong data-bind="time"></strong>
                   <span>入席 · 宜早不宜迟</span>
                 </div>
                 <div class="ticket__detail ticket__detail--place">
                   <span class="ticket__detail-label">地方 / PLACE</span>
-                  <strong data-bind="venue">杭州 · 湖畔宴会厅</strong>
-                  <span data-bind="address">杭州市上城区湖滨路 88 号 3 楼</span>
+                  <strong data-bind="venue"></strong>
+                  <span data-bind="address"></span>
                 </div>
               </div>
 
               <div class="ticket__foot">
                 <span>本券最终解释权归爱情所有</span>
-                <span>NO. <span data-bind="serial">20261228</span></span>
+                <span>NO. <span data-bind="serial"></span></span>
               </div>
             </div>
 
@@ -138,12 +147,12 @@
           </article>
 
           <aside class="countdown" data-countdown data-state="upcoming" aria-label="订婚喜宴倒计时">
-            <span class="countdown__label" data-countdown-label>距离喜事还有</span>
+            <span class="countdown__label" data-countdown-label></span>
             <span class="countdown__value">
-              <span class="countdown__num" data-countdown-num>05</span>
-              <span class="countdown__unit" data-countdown-unit>天</span>
+              <span class="countdown__num" data-countdown-num></span>
+              <span class="countdown__unit" data-countdown-unit></span>
             </span>
-            <span class="countdown__sub" data-countdown-sub>DAYS TO GO</span>
+            <span class="countdown__sub" data-countdown-sub></span>
           </aside>
         </div>
 
@@ -198,7 +207,7 @@
         <header class="section-head reveal">
           <div class="section-head__meta">
             <span class="eyebrow">OUR STORY / 01</span>
-            <span class="days-badge">一起走过 <strong data-bind="daysTogether">1943</strong> 天</span>
+            <span class="days-badge">一起走过 <strong data-bind="daysTogether"></strong> 天</span>
           </div>
           <h2 class="section-title" id="story-title">从半颗橘子，<br><em>到一整个以后。</em></h2>
           <p class="section-intro">我们不是一见钟情，是日复一日，越来越确定：以后的日子，想和你一起过。</p>
@@ -208,7 +217,7 @@
 
         <p class="story__closing reveal">
           “不是一时兴起，是想了很久，还是你。”
-          <span>— <span data-bind="groom">予安</span> <span aria-hidden="true">&amp;</span> <span data-bind="bride">知夏</span></span>
+          <span>— <span data-bind="groom"></span> <span aria-hidden="true">&amp;</span> <span data-bind="bride"></span></span>
         </p>
       </div>
     </section>
@@ -224,24 +233,24 @@
               <dt>日子</dt>
               <dd>
                 <strong>
-                  <span class="info-date" data-bind="dateDot">2026.12.28</span>
-                  <span class="info-weekday" data-bind="weekday">星期一</span>
+                  <span class="info-date" data-bind="dateDot"></span>
+                  <span class="info-weekday" data-bind="weekday"></span>
                 </strong>
-                <span data-bind="lunar">丙午年 · 冬月</span>
+                <span data-bind="lunar"></span>
               </dd>
             </div>
             <div class="info-row">
               <dt>时辰</dt>
               <dd>
-                <strong class="info-time" data-bind="time">18:18</strong>
+                <strong class="info-time" data-bind="time"></strong>
                 <span>入席 · 宜早不宜迟</span>
               </dd>
             </div>
             <div class="info-row">
               <dt>地方</dt>
               <dd>
-                <strong data-bind="venue">杭州 · 湖畔宴会厅</strong>
-                <span data-bind="address">杭州市上城区湖滨路 88 号 3 楼</span>
+                <strong data-bind="venue"></strong>
+                <span data-bind="address"></span>
               </dd>
             </div>
           </dl>
@@ -268,7 +277,7 @@
         <header class="section-head reveal">
           <div class="section-head__meta">
             <span class="eyebrow">LEAVE A WISH / 03</span>
-            <span class="wish-count-badge">已收集 <strong data-wish-total>3</strong> 句好话</span>
+            <span class="wish-count-badge">已收集 <strong data-wish-total>0</strong> 句好话</span>
           </div>
           <h2 class="section-title" id="wishes-title">把好话，<br><em>留在这里。</em></h2>
           <p class="section-intro">吃好喝好之后，别忘了给我们留一句祝福。会把它收好，留着以后慢慢看。</p>
@@ -323,11 +332,11 @@
       <p class="site-footer__kicker">THANK YOU FOR CELEBRATING WITH US</p>
       <p class="site-footer__quote">愿有岁月可回首，<br>且以深情共白头。</p>
       <p class="site-footer__names">
-        <span data-bind="groom">予安</span>
+        <span data-bind="groom"></span>
         <span class="site-footer__amp" aria-hidden="true">&amp;</span>
-        <span data-bind="bride">知夏</span>
+        <span data-bind="bride"></span>
         <span class="site-footer__sep" aria-hidden="true">·</span>
-        <span data-bind="dateDot">2026.12.28</span>
+        <span data-bind="dateDot"></span>
       </p>
       <div class="site-footer__actions">
         <button class="btn btn--gold" type="button" data-confetti>

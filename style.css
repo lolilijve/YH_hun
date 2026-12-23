@@ -166,6 +166,102 @@ body::after {
   translate: 0 0;
 }
 
+/* 配置加载提示：config.json 读取完成前隐藏页面，避免闪现旧内容 */
+html.config-pending .site-header,
+html.config-pending main,
+html.config-pending .site-footer,
+html.config-pending .skip-link,
+html.config-pending .confetti-canvas,
+html.config-pending .toast {
+  visibility: hidden;
+}
+
+html:not(.js) .config-notice {
+  display: none !important;
+}
+
+.config-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 9550;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 35%, var(--red-bright), var(--red) 48%, var(--red-deep) 100%);
+}
+
+.config-notice__card {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 34px 28px 28px;
+  background-color: var(--paper-light);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 8px 9px 0 rgba(49, 12, 8, 0.42);
+  text-align: center;
+  rotate: -1.2deg;
+}
+
+.config-notice__seal {
+  display: inline-grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background-color: var(--red);
+  color: var(--paper);
+  font-family: var(--display-brush);
+  font-size: 2.45rem;
+  line-height: 1;
+  box-shadow: inset 0 0 0 2px rgba(255, 242, 216, 0.35), 3px 4px 0 rgba(92, 14, 11, 0.25);
+}
+
+.config-notice__title {
+  font-family: var(--display-cn);
+  font-size: clamp(1.55rem, 5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+
+.config-notice__text {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 0.93rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.config-notice__hint {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(42, 23, 16, 0.28);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.config-notice[data-state="error"] .config-notice__title {
+  color: var(--red);
+}
+
+.config-notice:not([data-state="error"]) .config-notice__seal {
+  animation: config-seal-bob 1.5s ease-in-out infinite;
+}
+
+@keyframes config-seal-bob {
+  0%,
+  100% {
+    transform: rotate(-3deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(3deg) scale(1.06);
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--red-bright);
   outline-offset: 3px;

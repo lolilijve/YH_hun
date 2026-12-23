@@ -2,75 +2,16 @@
   "use strict";
 
   /* ==========================================================================
-     订婚展示页 · 配置区
-     想换名字、日期、地点、故事、流程或示例祝福，只改这里即可。
-     修改后保存，刷新页面就能看到。
+     订婚展示页 · 配置
+     姓名、日期、地点、故事、流程和示例祝福都在 config.json 中。
+     修改 config.json 后刷新页面即可，不用改这个文件。
      ========================================================================== */
 
-  const CONFIG = {
-    groom: "予安",
-    bride: "知夏",
-
-    // 建议保留时区，方便倒计时和日期显示计算。
-    date: "2026-12-28T18:18:00+08:00",
-    timeZone: "Asia/Shanghai",
-    lunar: "丙午年 · 冬月",
-
-    venue: "杭州 · 湖畔宴会厅",
-    address: "杭州市上城区湖滨路 88 号 3 楼",
-
-    // 用于计算“一起走过多少天”，只写日期即可。
-    togetherSince: "2021-05-20",
-
-    // 故事卡片。tone 可选：paper / red / gold / green；date 里的 {date} 会自动替换成喜宴日期。
-    story: [
-      {
-        date: "2021.05.20",
-        title: "半颗橘子",
-        text: "朋友的生日局上，你坐在角落剥橘子，顺手分了我一半。那是我吃过最甜的一瓣。",
-        stamp: "初见",
-        tone: "paper",
-      },
-      {
-        date: "2022.03.14",
-        title: "凌晨两点的消息",
-        text: "加班到很晚，你发来一句「到家了吗」。我盯着屏幕，笑了很久。",
-        stamp: "心动",
-        tone: "gold",
-      },
-      {
-        date: "2024.10.02",
-        title: "同一屋檐",
-        text: "我们搬进同一个屋檐，为一只猫叫什么名字争论了一整周，最后它叫「橘子」。",
-        stamp: "决定",
-        tone: "green",
-      },
-      {
-        date: "{date}",
-        title: "以后都写在一起",
-        text: "你说：「要不，把以后都写在一起吧。」我说：「好。」",
-        stamp: "订婚",
-        tone: "red",
-      },
-    ],
-
-    // 当日流程。
-    schedule: [
-      { time: "17:30", title: "签到入席", note: "先吃颗糖，把喜气揣进口袋" },
-      { time: "18:18", title: "订婚仪式", note: "重点环节，记得看我们" },
-      { time: "18:48", title: "正式开席", note: "筷子别客气，吃好喝好" },
-      { time: "19:30", title: "互动游戏", note: "赢了有奖，输了……罚酒" },
-      { time: "20:30", title: "切蛋糕", note: "甜的部分，一起分担" },
-      { time: "21:00", title: "自由合影", note: "把今晚装进相册" },
-    ],
-
-    // 祝福墙开头的示例祝福。清空数组后，祝福墙会显示空状态。
-    sampleWishes: [
-      { name: "阿柚", message: "祝你们把日子过成糖，甜到掉牙！" },
-      { name: "隔壁桌的小王", message: "从今天起，吃饭有人抢最后一只虾，回家有人留一盏灯。" },
-      { name: "远道而来的朋友", message: "愿你们年年有今日，岁岁有今朝，吵完架还记得给对方留门。" },
-    ],
-  };
+  const CONFIG_URL = "./config.json";
+  const REQUIRED_CONFIG_FIELDS = ["groom", "bride", "date", "timeZone", "venue", "address"];
+  let CONFIG = null;
+  let timeZone = "Asia/Shanghai";
+  let dateInfo = null;
 
   /* ==========================================================================
      小工具
@@ -109,17 +50,46 @@
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  function validateConfig(config) {
+    if (!config || typeof config !== "object" || Array.isArray(config)) {
+      throw new Error("config.json 的内容必须是一个 JSON 对象。");
+    }
+
+    const missing = REQUIRED_CONFIG_FIELDS.filter(
+      (field) => typeof config[field] !== "string" || !config[field].trim(),
+    );
+    if (missing.length) {
+      throw new Error(`config.json 缺少必填字段：${missing.join("、")}。`);
+    }
+
+    return config;
+  }
+
+  async function loadConfig() {
+    let response;
+    try {
+      response = await fetch(CONFIG_URL, { cache: "no-store" });
+    } catch (error) {
+      throw new Error("无法读取 config.json：请确认它和 index.html 在同一目录，并通过 HTTP 地址访问页面。");
+    }
+
+    if (!response.ok) {
+      throw new Error(`读取 config.json 失败（HTTP ${response.status}）。`);
+    }
+
+    let config;
+    try {
+      config = await response.json();
+    } catch (error) {
+      throw new Error("config.json 不是有效的 JSON，请检查逗号、引号和括号。");
+    }
+
+    return validateConfig(config);
+  }
+
   /* ==========================================================================
      日期：所有日期都按配置的时区来算，避免跨时区时显示少一天
      ========================================================================== */
-
-  let timeZone = CONFIG.timeZone;
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone }).format();
-  } catch (error) {
-    timeZone = "Asia/Shanghai";
-    console.warn("timeZone 无法识别，已改用 Asia/Shanghai。", error);
-  }
 
   function getZonedParts(date, zone) {
     const formatter = new Intl.DateTimeFormat("en-CA", {
@@ -163,25 +133,37 @@
     };
   }
 
-  const rawEventDate = new Date(CONFIG.date);
-  const eventDateIsValid = !Number.isNaN(rawEventDate.getTime());
-  const eventDate = eventDateIsValid ? rawEventDate : new Date();
+  function applyConfig(config) {
+    CONFIG = config;
 
-  if (!eventDateIsValid) {
-    console.warn("CONFIG.date 不是有效日期，页面已改用当前时间展示，请检查配置。");
+    timeZone = CONFIG.timeZone;
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone }).format();
+    } catch (error) {
+      timeZone = "Asia/Shanghai";
+      console.warn("config.json 里的 timeZone 无法识别，已改用 Asia/Shanghai。", error);
+    }
+
+    const rawEventDate = new Date(CONFIG.date);
+    const eventDateIsValid = !Number.isNaN(rawEventDate.getTime());
+    const eventDate = eventDateIsValid ? rawEventDate : new Date();
+
+    if (!eventDateIsValid) {
+      console.warn("config.json 里的 date 不是有效日期，页面已改用当前时间展示，请检查配置。");
+    }
+
+    const eventParts = getZonedParts(eventDate, timeZone);
+    dateInfo = {
+      year: eventParts.year,
+      month: eventParts.month,
+      day: eventParts.day,
+      dot: `${eventParts.year}.${pad2(eventParts.month)}.${pad2(eventParts.day)}`,
+      cn: `${eventParts.year}年${eventParts.month}月${eventParts.day}日`,
+      weekday: getWeekdayCN(eventDate, timeZone),
+      time: `${pad2(eventParts.hour)}:${pad2(eventParts.minute)}`,
+      serial: `${eventParts.year}${pad2(eventParts.month)}${pad2(eventParts.day)}`,
+    };
   }
-
-  const eventParts = getZonedParts(eventDate, timeZone);
-  const dateInfo = {
-    year: eventParts.year,
-    month: eventParts.month,
-    day: eventParts.day,
-    dot: `${eventParts.year}.${pad2(eventParts.month)}.${pad2(eventParts.day)}`,
-    cn: `${eventParts.year}年${eventParts.month}月${eventParts.day}日`,
-    weekday: getWeekdayCN(eventDate, timeZone),
-    time: `${pad2(eventParts.hour)}:${pad2(eventParts.minute)}`,
-    serial: `${eventParts.year}${pad2(eventParts.month)}${pad2(eventParts.day)}`,
-  };
 
   function getTodayParts() {
     return getZonedParts(new Date(), timeZone);
@@ -820,30 +802,62 @@
      启动
      ========================================================================== */
 
-  function init() {
-    bindContent();
-    renderStory();
-    renderSchedule();
-    updateCountdown();
-    fitTicketNames();
+  function showConfigError(error) {
+    const notice = $("[data-config-notice]");
+    const title = $("[data-config-title]");
+    const text = $("[data-config-text]");
+    const hint = $("[data-config-hint]");
+    const message = error instanceof Error && error.message ? error.message : "未知错误";
 
-    initHeader();
-    initReveal();
-
-    const confetti = initConfetti();
-    initWishes(confetti.fire);
-
-    window.setInterval(() => {
-      updateCountdown();
-      updateTogetherDays();
-    }, 30000);
-
-    window.addEventListener("resize", fitTicketNames, { passive: true });
-    if (document.readyState === "complete") {
-      fitTicketNames();
-    } else {
-      window.addEventListener("load", fitTicketNames, { once: true });
+    document.documentElement.classList.add("config-pending");
+    if (notice) {
+      notice.hidden = false;
+      notice.dataset.state = "error";
+      notice.setAttribute("role", "alert");
     }
+    document.title = "配置加载失败 · 订婚喜宴";
+    if (title) title.textContent = "配置加载失败";
+    if (text) text.textContent = message;
+    if (hint) hint.hidden = false;
+  }
+
+  async function init() {
+    try {
+      const config = await loadConfig();
+      applyConfig(config);
+
+      bindContent();
+      renderStory();
+      renderSchedule();
+      updateCountdown();
+      fitTicketNames();
+
+      initHeader();
+      initReveal();
+
+      const confetti = initConfetti();
+      initWishes(confetti.fire);
+
+      window.setInterval(() => {
+        updateCountdown();
+        updateTogetherDays();
+      }, 30000);
+
+      window.addEventListener("resize", fitTicketNames, { passive: true });
+      if (document.readyState === "complete") {
+        fitTicketNames();
+      } else {
+        window.addEventListener("load", fitTicketNames, { once: true });
+      }
+    } catch (error) {
+      console.error("初始化订婚页失败。", error);
+      showConfigError(error);
+      return;
+    }
+
+    const notice = $("[data-config-notice]");
+    if (notice) notice.hidden = true;
+    document.documentElement.classList.remove("config-pending");
   }
 
   init();
