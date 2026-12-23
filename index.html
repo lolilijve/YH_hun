@@ -318,7 +318,13 @@
               <span class="wish-wall__empty-mark" aria-hidden="true">囍</span>
               <p>祝福墙还空着，<br>等你写下第一句好话。</p>
             </div>
-            <ul class="wish-wall__grid" data-wish-list aria-label="祝福留言"></ul>
+            <ul class="wish-wall__grid" id="wish-list" data-wish-list aria-label="祝福留言"></ul>
+            <button class="btn btn--popper wish-wall__toggle" type="button" data-wish-toggle aria-expanded="false" aria-controls="wish-list" hidden>
+              <span data-wish-toggle-label>展开更多祝福</span>
+              <svg class="wish-wall__toggle-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
           </div>
         </div>
       </div>

@@ -1961,6 +1961,23 @@ html:not(.js) .config-notice {
   padding-top: 8px;
 }
 
+.wish-wall__toggle {
+  display: flex;
+  width: fit-content;
+  margin: 28px auto 0;
+}
+
+.wish-wall__toggle-icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  transition: rotate 0.25s var(--ease);
+}
+
+.wish-wall__toggle[aria-expanded="true"] .wish-wall__toggle-icon {
+  rotate: 180deg;
+}
+
 .wish-note {
   position: relative;
   display: flex;

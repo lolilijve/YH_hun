@@ -21,6 +21,7 @@
   const MAX_WISH_NAME = 20;
   const MAX_WISH_MESSAGE = 90;
   const MAX_STORED_WISHES = 60;
+  const WISH_PREVIEW_COUNT = 3;
   const WISH_STORAGE_KEY = "yu-hun-engagement-wishes-v1";
 
   const WEEKDAY_CN = {
@@ -644,6 +645,8 @@
     const emptyState = $("[data-wish-empty]");
     const total = $("[data-wish-total]");
     const count = $("[data-wish-count]");
+    const toggle = $("[data-wish-toggle]");
+    const toggleLabel = $("[data-wish-toggle-label]");
     const nameInput = form ? form.elements.namedItem("name") : null;
     const messageInput = form ? form.elements.namedItem("message") : null;
 
@@ -656,6 +659,7 @@
       .filter((item) => item.message);
 
     let storedWishes = loadStoredWishes();
+    let showAllWishes = false;
 
     const NOTE_STYLES = [
       { bg: "#fff9ec", tape: "rgba(242, 179, 61, 0.78)" },
@@ -684,6 +688,10 @@
         .map((wish) => ({ ...wish, isStored: true }))
         .concat(seedWishes);
 
+      const hasMore = wishes.length > WISH_PREVIEW_COUNT;
+      const showAll = showAllWishes && hasMore;
+      if (!hasMore) showAllWishes = false;
+
       const fragment = document.createDocumentFragment();
 
       wishes.forEach((wish, index) => {
@@ -694,6 +702,7 @@
         li.style.setProperty("--tape", style.tape);
         li.style.setProperty("--tilt", `${NOTE_TILTS[index % NOTE_TILTS.length]}deg`);
         if (wish.id === newWishId) li.classList.add("is-new");
+        if (!showAll && index >= WISH_PREVIEW_COUNT) li.hidden = true;
 
         const text = document.createElement("p");
         text.className = "wish-note__text";
@@ -720,6 +729,17 @@
 
       if (emptyState) emptyState.hidden = wishes.length > 0;
       if (total) total.textContent = String(wishes.length);
+      if (toggle) {
+        toggle.hidden = !hasMore;
+        toggle.setAttribute("aria-expanded", String(showAll));
+        if (toggleLabel) {
+          toggleLabel.textContent = !hasMore
+            ? "展开更多祝福"
+            : showAll
+              ? "收起，只看最新 3 条"
+              : `展开其余 ${wishes.length - WISH_PREVIEW_COUNT} 条祝福`;
+        }
+      }
     }
 
     function updateCount() {
@@ -745,6 +765,13 @@
 
     renderWishes();
     updateCount();
+
+    if (toggle) {
+      toggle.addEventListener("click", () => {
+        showAllWishes = !showAllWishes;
+        renderWishes();
+      });
+    }
 
     if (!form || !nameInput || !messageInput) return;
 
