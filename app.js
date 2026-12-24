@@ -332,18 +332,20 @@
       li.className = `story-card story-card--${tone}`;
       li.tabIndex = 0;
       li.innerHTML = `
-        <div class="story-card__body">
-          <div class="story-card__top">
-            <span class="story-card__no">${String(index + 1).padStart(2, "0")}</span>
-            <span class="story-card__date">${escapeHTML(date)}</span>
+        <div class="story-card__surface">
+          <div class="story-card__body">
+            <div class="story-card__top">
+              <span class="story-card__no">${String(index + 1).padStart(2, "0")}</span>
+              <span class="story-card__date">${escapeHTML(date)}</span>
+            </div>
+            <h3 class="story-card__title">${escapeHTML(item.title)}</h3>
+            <p class="story-card__text">${escapeHTML(item.text)}</p>
           </div>
-          <h3 class="story-card__title">${escapeHTML(item.title)}</h3>
-          <p class="story-card__text">${escapeHTML(item.text)}</p>
-        </div>
-        <div class="story-card__stub">
-          <span class="story-card__stamp">${escapeHTML(item.stamp)}</span>
-          <span class="story-card__barcode" aria-hidden="true"></span>
-          <span class="story-card__stub-note" aria-hidden="true">ADMIT ONE</span>
+          <div class="story-card__stub">
+            <span class="story-card__stamp">${escapeHTML(item.stamp)}</span>
+            <span class="story-card__barcode" aria-hidden="true"></span>
+            <span class="story-card__stub-note" aria-hidden="true">ADMIT ONE</span>
+          </div>
         </div>
       `;
       fragment.appendChild(li);

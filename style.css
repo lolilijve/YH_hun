@@ -1369,15 +1369,12 @@ html:not(.js) .config-notice {
   min-height: 286px;
   padding: 0;
   color: var(--card-fg);
-  background-color: var(--card-bg);
-  border: 2px solid var(--ink);
-  border-radius: 4px;
-  box-shadow: 5px 6px 0 rgba(42, 23, 16, 0.18);
+  filter: drop-shadow(5px 6px 0 rgba(42, 23, 16, 0.18));
   transform: translateY(var(--card-y, 0px)) rotate(var(--card-angle, 0deg));
   transform-origin: 50% 80%;
   transition:
     transform 0.38s var(--ease),
-    box-shadow 0.38s var(--ease);
+    filter 0.38s var(--ease);
   cursor: pointer;
 }
 
@@ -1430,6 +1427,34 @@ html:not(.js) .config-notice {
   --card-z: 4;
 }
 
+.story-card__surface {
+  --story-stub-h: 64px;
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  background-color: var(--card-bg);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  -webkit-mask-image:
+    radial-gradient(circle 9px at 0 calc(100% - var(--story-stub-h) - 2px), transparent 98%, #000 100%),
+    radial-gradient(circle 9px at 100% calc(100% - var(--story-stub-h) - 2px), transparent 98%, #000 100%);
+  -webkit-mask-position: 0 0;
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    radial-gradient(circle 9px at 0 calc(100% - var(--story-stub-h) - 2px), transparent 98%, #000 100%),
+    radial-gradient(circle 9px at 100% calc(100% - var(--story-stub-h) - 2px), transparent 98%, #000 100%);
+  mask-position: 0 0;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
+
 .story-card__body {
   display: flex;
   flex: 1;
@@ -1441,40 +1466,17 @@ html:not(.js) .config-notice {
   position: relative;
   display: flex;
   align-items: center;
+  height: var(--story-stub-h, 64px);
   gap: 12px;
   padding: clamp(11px, 1.2vw, 14px) clamp(18px, 2vw, 24px) clamp(14px, 1.5vw, 18px);
   border-top: 1.5px dashed var(--card-muted);
-}
-
-.story-card__stub::before,
-.story-card__stub::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  z-index: 2;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background-color: var(--paper);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.story-card__stub::before {
-  left: -11px;
-}
-
-.story-card__stub::after {
-  right: -11px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .story-card:hover {
     z-index: 12;
     transform: translateY(-14px) rotate(0deg) scale(1.02);
-    box-shadow:
-      10px 13px 0 rgba(42, 23, 16, 0.22),
-      0 18px 32px rgba(42, 23, 16, 0.12);
+    filter: drop-shadow(10px 13px 0 rgba(42, 23, 16, 0.22)) drop-shadow(0 18px 32px rgba(42, 23, 16, 0.12));
   }
 }
 
@@ -1482,9 +1484,7 @@ html:not(.js) .config-notice {
 .story-card.is-active {
   z-index: 10;
   transform: translateY(-14px) rotate(0deg) scale(1.02);
-  box-shadow:
-    10px 13px 0 rgba(42, 23, 16, 0.22),
-    0 18px 32px rgba(42, 23, 16, 0.12);
+  filter: drop-shadow(10px 13px 0 rgba(42, 23, 16, 0.22)) drop-shadow(0 18px 32px rgba(42, 23, 16, 0.12));
 }
 
 .story-card__top {
@@ -2484,6 +2484,10 @@ html:not(.js) .config-notice {
     min-height: 230px;
   }
 
+  .story-card__surface {
+    --story-stub-h: 60px;
+  }
+
   .story-card + .story-card {
     margin-left: 0;
   }
@@ -2877,7 +2881,11 @@ html:not(.js) .config-notice {
     width: 100%;
     min-height: 0;
     padding: 0;
-    box-shadow: 4px 5px 0 rgba(42, 23, 16, 0.18);
+    filter: drop-shadow(4px 5px 0 rgba(42, 23, 16, 0.18));
+  }
+
+  .story-card__surface {
+    --story-stub-h: 76px;
   }
 
   .story-card__body {
@@ -2934,9 +2942,7 @@ html:not(.js) .config-notice {
   .story-card:focus-visible,
   .story-card.is-active {
     transform: translateY(-8px) rotate(0deg) scale(1.015);
-    box-shadow:
-      8px 10px 0 rgba(42, 23, 16, 0.22),
-      0 14px 24px rgba(42, 23, 16, 0.12);
+    filter: drop-shadow(8px 10px 0 rgba(42, 23, 16, 0.22)) drop-shadow(0 14px 24px rgba(42, 23, 16, 0.12));
   }
 
   .story-card__text {
