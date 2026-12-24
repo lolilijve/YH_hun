@@ -2,7 +2,7 @@
   "use strict";
 
   /* ==========================================================================
-     订婚大屏 · 双喜窗
+     订婚大屏 · 红幕放映厅
      文字读取 config.json，照片清单读取 photos/photos.json。
      ========================================================================== */
 
@@ -40,7 +40,6 @@
     screen: $("[data-screen]"),
     frame: $("[data-frame]"),
     names: $("[data-names]"),
-    subtitle: $("[data-subtitle]"),
     quote: $("[data-quote]"),
     photoEmpty: $("[data-photo-empty]"),
     venue: $("[data-venue]"),
@@ -164,7 +163,6 @@
     amp.textContent = "&";
     els.names.replaceChildren(document.createTextNode(config.groom), amp, document.createTextNode(config.bride));
 
-    els.subtitle.textContent = `订婚宴 · ${config.dateText}`;
     els.venue.textContent = config.venue;
     els.date.textContent = config.dateText;
   }
