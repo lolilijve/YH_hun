@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>订婚大屏 · 双喜窗</title>
+  <link rel="stylesheet" href="./screen.css">
+</head>
+<body>
+  <main class="screen" data-screen>
+    <div class="screen__lattice" aria-hidden="true"></div>
+
+    <div class="screen__frame" data-frame>
+      <div class="screen__glow" aria-hidden="true"></div>
+
+      <header class="screen__identity">
+        <span class="screen__seal" aria-hidden="true">囍</span>
+        <p class="screen__identity-copy">
+          <span class="screen__names" data-names></span>
+          <span class="screen__sub" data-subtitle></span>
+        </p>
+      </header>
+
+      <p class="screen__chapter" aria-hidden="true">
+        <span class="screen__chapter-cn">双喜窗</span>
+        <span class="screen__chapter-en">A Moon Gate for Two</span>
+      </p>
+
+      <section class="screen__showcase" aria-label="订婚照片与情话">
+        <figure class="moon-gate">
+          <div class="moon-gate__viewport">
+            <img class="moon-gate__photo" data-photo-a alt="">
+            <img class="moon-gate__photo" data-photo-b alt="">
+            <div class="moon-gate__empty" data-photo-empty hidden>
+              <span class="moon-gate__empty-mark" aria-hidden="true">囍</span>
+              <p class="moon-gate__empty-title">照片还在路上</p>
+              <p class="moon-gate__empty-text">
+                把照片放进 photos/ 文件夹，<br>
+                运行 <code>node tools/build-photo-list.mjs</code> 后刷新。
+              </p>
+            </div>
+            <div class="moon-gate__vignette" aria-hidden="true"></div>
+          </div>
+          <span class="moon-gate__badge" aria-hidden="true">囍</span>
+        </figure>
+
+        <blockquote class="screen-quote" data-quote></blockquote>
+      </section>
+
+      <footer class="screen__footer">
+        <span class="screen__venue-line" aria-hidden="true"></span>
+        <span class="screen__venue" data-venue></span>
+        <span class="screen__date" data-date></span>
+      </footer>
+
+      <span class="screen__status sr-only" role="status" aria-live="polite" data-status></span>
+    </div>
+
+    <div class="screen__error" data-error hidden>
+      <div class="screen-error" role="alert">
+        <span class="screen-error__seal" aria-hidden="true">囍</span>
+        <h1 class="screen-error__title" data-error-title>大屏暂时打不开</h1>
+        <p class="screen-error__message" data-error-message></p>
+        <p class="screen-error__hint" data-error-hint></p>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="screen-noscript">请启用 JavaScript 后重新打开大屏页。</p>
+    </noscript>
+  </main>
+
+  <script src="./screen.js" defer></script>
+</body>
+</html>

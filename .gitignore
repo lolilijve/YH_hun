@@ -1,0 +1,3 @@
+# 大屏现场照片与照片清单：只保留在本地，不上传到 GitHub
+/photos/*
+!/photos/README.md
