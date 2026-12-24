@@ -330,6 +330,7 @@
       const date = String(item.date ?? "").replace("{date}", dateInfo.dot);
       const li = document.createElement("li");
       li.className = `story-card story-card--${tone}`;
+      li.tabIndex = 0;
       li.innerHTML = `
         <div class="story-card__top">
           <span class="story-card__no">${String(index + 1).padStart(2, "0")}</span>
@@ -343,6 +344,42 @@
     });
 
     list.replaceChildren(fragment);
+  }
+
+  function initStoryCards() {
+    const list = $("[data-story-list]");
+    if (!list) return;
+
+    const cards = () => $$(".story-card", list);
+    const closeAll = () => cards().forEach((card) => card.classList.remove("is-active"));
+
+    const toggle = (card) => {
+      const isActive = card.classList.contains("is-active");
+      closeAll();
+      if (!isActive) card.classList.add("is-active");
+    };
+
+    list.addEventListener("click", (event) => {
+      const card = event.target.closest(".story-card");
+      if (!card || !list.contains(card)) return;
+      toggle(card);
+    });
+
+    list.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const card = event.target.closest(".story-card");
+      if (!card || !list.contains(card)) return;
+      event.preventDefault();
+      toggle(card);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".story-card")) closeAll();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeAll();
+    });
   }
 
   function renderSchedule() {
@@ -853,6 +890,7 @@
 
       bindContent();
       renderStory();
+      initStoryCards();
       renderSchedule();
       updateCountdown();
       fitTicketNames();
