@@ -19,6 +19,7 @@
   const PHOTO_TRANSITION_CLASSES = ["photo-enter-fade", "photo-enter-blinds", "photo-enter-page"];
   const IDLE_DELAY = 2000;
   const QUOTE_PUNCTUATION = "，。；！？、：";
+  const RING_CIRCUMFERENCE = 314.16;
   const PETAL_COUNT = 16;
   const PETAL_COLORS = ["#f6c7c1", "#f2b3ae", "#f8e0c5", "#e9b768", "#eda17f"];
 
@@ -72,6 +73,7 @@
   let paused = false;
   let photoTimer = 0;
   let photoFadeTimer = 0;
+  let ringAnimation = null;
   let photoTransitionCursor = 0;
   let quoteTimer = 0;
   let idleTimer = 0;
@@ -261,17 +263,18 @@
     if (els.ringCount) {
       els.ringCount.textContent = total ? `${pad(shown)} / ${pad(total)}` : "00 / 00";
     }
-    if (els.ringProgress) {
-      const circumference = 314.16;
-      const ratio = total && shown ? shown / total : 0;
-      els.ringProgress.style.strokeDasharray = String(circumference);
-      els.ringProgress.style.strokeDashoffset = String(circumference * (1 - ratio));
+    if (els.ringProgress && !total) {
+      els.ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
     }
   }
 
   function showPhotoEmpty() {
     window.clearTimeout(photoFadeTimer);
     photoFadeTimer = 0;
+    if (ringAnimation) {
+      ringAnimation.cancel();
+      ringAnimation = null;
+    }
     photoLayers.forEach(resetPhotoLayer);
     els.photoEmpty.hidden = false;
     updatePhotoMeta();
@@ -458,12 +461,38 @@
     quoteTimer = 0;
   }
 
+  function startPhotoCountdown() {
+    if (!els.ringProgress) return;
+
+    if (ringAnimation) {
+      ringAnimation.cancel();
+      ringAnimation = null;
+    }
+
+    if (prefersReducedMotion.matches || paused || !photoReady || photos.length < 2) {
+      els.ringProgress.style.strokeDashoffset = String(photos.length ? 0 : RING_CIRCUMFERENCE);
+      return;
+    }
+
+    els.ringProgress.style.strokeDashoffset = "0";
+    ringAnimation = els.ringProgress.animate(
+      [{ strokeDashoffset: 0 }, { strokeDashoffset: RING_CIRCUMFERENCE }],
+      { duration: PHOTO_INTERVAL, easing: "linear", fill: "forwards" },
+    );
+  }
+
+  function pausePhotoCountdown() {
+    if (ringAnimation && ringAnimation.playState === "running") ringAnimation.pause();
+  }
+
   function startPhotoTimer() {
     clearPhotoTimer();
     if (paused || !photoReady || photos.length < 2) return;
     photoTimer = window.setInterval(() => {
+      startPhotoCountdown();
       advancePhoto(1);
     }, PHOTO_INTERVAL);
+    startPhotoCountdown();
   }
 
   function startQuoteTimer() {
@@ -492,6 +521,7 @@
 
     if (paused) {
       stopTimers();
+      pausePhotoCountdown();
     } else {
       startTimers();
     }

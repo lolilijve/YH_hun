@@ -390,6 +390,8 @@ img {
 .screen__ring-progress {
   fill: none;
   stroke: #f2c16b;
+  stroke-dasharray: 314.16;
+  stroke-dashoffset: 0;
   stroke-linecap: round;
   stroke-width: 2.6;
 }
