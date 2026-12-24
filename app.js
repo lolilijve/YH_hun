@@ -3,7 +3,7 @@
 
   /* ==========================================================================
      订婚展示页 · 配置
-     姓名、日期、地点、故事、流程和示例祝福都在 config.json 中。
+     姓名、日期、地点、故事、流程和喜签签文都在 config.json 中。
      修改 config.json 后刷新页面即可，不用改这个文件。
      ========================================================================== */
 
@@ -18,12 +18,6 @@
      ========================================================================== */
 
   const DAY_MS = 24 * 60 * 60 * 1000;
-  const MAX_WISH_NAME = 20;
-  const MAX_WISH_MESSAGE = 90;
-  const MAX_STORED_WISHES = 60;
-  const WISH_PREVIEW_COUNT = 3;
-  const WISH_STORAGE_KEY = "yu-hun-engagement-wishes-v1";
-
   const WEEKDAY_CN = {
     Sun: "星期日",
     Mon: "星期一",
@@ -50,6 +44,17 @@
   const pick = (items) => items[Math.floor(Math.random() * items.length)];
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const DEFAULT_FORTUNES = [
+    { title: "宜 撒糖", text: "把甜的话，今天多说几遍。" },
+    { title: "宜 拥抱", text: "见面的第一件事，先抱一下。" },
+    { title: "宜 大胆", text: "想说的话，别留到下一次。" },
+    { title: "宜 合照", text: "今天多拍几张，以后慢慢翻。" },
+    { title: "宜 吃好", text: "喜宴的菜，喜欢就多夹一筷。" },
+    { title: "宜 慢一点", text: "好日子不用赶，慢慢走才长久。" },
+    { title: "宜 表白", text: "当着大家的面，再说一次喜欢。" },
+    { title: "宜 好运", text: "抽到这张，今天的好事算你一份。" },
+  ];
 
   function validateConfig(config) {
     if (!config || typeof config !== "object" || Array.isArray(config)) {
@@ -656,215 +661,103 @@
   }
 
   /* ==========================================================================
-     祝福墙
+     抽喜签
      ========================================================================== */
 
-  function loadStoredWishes() {
-    try {
-      const raw = window.localStorage.getItem(WISH_STORAGE_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-
-      return parsed
-        .filter((item) => item && typeof item.name === "string" && typeof item.message === "string")
-        .map((item, index) => ({
-          id: typeof item.id === "string" && item.id ? item.id : `wish-${index}-${Date.now()}`,
-          name: item.name.trim().slice(0, MAX_WISH_NAME),
-          message: item.message.trim().slice(0, MAX_WISH_MESSAGE),
-          at: typeof item.at === "string" ? item.at : "",
-        }))
-        .filter((item) => item.message)
-        .slice(-MAX_STORED_WISHES);
-    } catch (error) {
-      console.warn("读取本地祝福失败，本次页面将只显示内存中的祝福。", error);
-      return [];
-    }
+  function normalizeFortunes(value) {
+    const items = (Array.isArray(value) ? value : [])
+      .map((item) => ({
+        title: String(item?.title ?? "").trim(),
+        text: String(item?.text ?? "").trim(),
+      }))
+      .filter((item) => item.title && item.text)
+      .slice(0, 32);
+    return items.length ? items : DEFAULT_FORTUNES;
   }
 
-  function initWishes(fireConfetti) {
-    const form = $("[data-wish-form]");
-    const list = $("[data-wish-list]");
-    const emptyState = $("[data-wish-empty]");
-    const total = $("[data-wish-total]");
-    const count = $("[data-wish-count]");
-    const toggle = $("[data-wish-toggle]");
-    const toggleLabel = $("[data-wish-toggle-label]");
-    const nameInput = form ? form.elements.namedItem("name") : null;
-    const messageInput = form ? form.elements.namedItem("message") : null;
+  function initFortune() {
+    const card = $("[data-fortune-card]");
+    if (!card) return;
 
-    const seedWishes = (Array.isArray(CONFIG.sampleWishes) ? CONFIG.sampleWishes : [])
-      .map((item, index) => ({
-        id: `seed-${index}`,
-        name: String(item?.name ?? "匿名").trim().slice(0, MAX_WISH_NAME) || "匿名",
-        message: String(item?.message ?? "").trim().slice(0, MAX_WISH_MESSAGE),
-      }))
-      .filter((item) => item.message);
+    const title = $("[data-fortune-title]");
+    const text = $("[data-fortune-text]");
+    const number = $("[data-fortune-number]");
+    const status = $("[data-fortune-status]");
+    const fortunes = normalizeFortunes(CONFIG.fortunes);
+    let currentIndex = -1;
+    let revealed = false;
+    let dealTimer = 0;
 
-    let storedWishes = loadStoredWishes();
-    let showAllWishes = false;
-
-    const NOTE_STYLES = [
-      { bg: "#fff9ec", tape: "rgba(242, 179, 61, 0.78)" },
-      { bg: "#fbe6c0", tape: "rgba(198, 35, 26, 0.5)" },
-      { bg: "#e6efe1", tape: "rgba(34, 107, 90, 0.5)" },
-      { bg: "#f8dcd6", tape: "rgba(242, 179, 61, 0.78)" },
-    ];
-    const NOTE_TILTS = [-1.3, 1.1, -0.7, 1.5, -1.0, 0.8];
-
-    function persistWishes() {
-      try {
-        window.localStorage.setItem(WISH_STORAGE_KEY, JSON.stringify(storedWishes));
-        return true;
-      } catch (error) {
-        console.warn("保存祝福失败，刷新后本次新增的祝福会消失。", error);
-        return false;
-      }
+    function setLabel() {
+      card.setAttribute("aria-label", revealed ? "再抽一张喜签" : "抽一张喜签");
     }
 
-    function renderWishes(newWishId = null) {
-      if (!list) return;
-
-      const wishes = storedWishes
-        .slice()
-        .reverse()
-        .map((wish) => ({ ...wish, isStored: true }))
-        .concat(seedWishes);
-
-      const hasMore = wishes.length > WISH_PREVIEW_COUNT;
-      const showAll = showAllWishes && hasMore;
-      if (!hasMore) showAllWishes = false;
-
-      const fragment = document.createDocumentFragment();
-
-      wishes.forEach((wish, index) => {
-        const style = NOTE_STYLES[index % NOTE_STYLES.length];
-        const li = document.createElement("li");
-        li.className = "wish-note";
-        li.style.setProperty("--note-bg", style.bg);
-        li.style.setProperty("--tape", style.tape);
-        li.style.setProperty("--tilt", `${NOTE_TILTS[index % NOTE_TILTS.length]}deg`);
-        if (wish.id === newWishId) li.classList.add("is-new");
-        if (!showAll && index >= WISH_PREVIEW_COUNT) li.hidden = true;
-
-        const text = document.createElement("p");
-        text.className = "wish-note__text";
-        text.textContent = wish.message;
-
-        const meta = document.createElement("div");
-        meta.className = "wish-note__meta";
-
-        const name = document.createElement("span");
-        name.className = "wish-note__name";
-        name.textContent = wish.name;
-
-        const seal = document.createElement("span");
-        seal.className = "wish-note__seal";
-        seal.setAttribute("aria-hidden", "true");
-        seal.textContent = "喜";
-
-        meta.append(name, seal);
-        li.append(text, meta);
-        fragment.appendChild(li);
-      });
-
-      list.replaceChildren(fragment);
-
-      if (emptyState) emptyState.hidden = wishes.length > 0;
-      if (total) total.textContent = String(wishes.length);
-      if (toggle) {
-        toggle.hidden = !hasMore;
-        toggle.setAttribute("aria-expanded", String(showAll));
-        if (toggleLabel) {
-          toggleLabel.textContent = !hasMore
-            ? "展开更多祝福"
-            : showAll
-              ? "收起，只看最新 3 条"
-              : `展开其余 ${wishes.length - WISH_PREVIEW_COUNT} 条祝福`;
+    function drawFortune() {
+      const total = fortunes.length;
+      let nextIndex = 0;
+      if (total > 1) {
+        if (currentIndex < 0) {
+          nextIndex = Math.floor(Math.random() * total);
+        } else {
+          nextIndex = Math.floor(Math.random() * (total - 1));
+          if (nextIndex >= currentIndex) nextIndex += 1;
         }
       }
-    }
+      currentIndex = nextIndex;
+      const fortune = fortunes[nextIndex];
 
-    function updateCount() {
-      if (!count || !messageInput) return;
-      count.textContent = String(messageInput.value.length);
-    }
+      if (title) title.textContent = fortune.title;
+      if (text) text.textContent = fortune.text;
+      if (number) number.textContent = `No. ${pad2(nextIndex + 1)}`;
 
-    function setFieldError(fieldName, message) {
-      if (!form) return;
-      const errorElement = $(`[data-error-for="${fieldName}"]`, form);
-      const input = form.elements.namedItem(fieldName);
-      if (!errorElement || !input) return;
-
-      errorElement.textContent = message;
-      errorElement.hidden = !message;
-
-      if (message) {
-        input.setAttribute("aria-invalid", "true");
-      } else {
-        input.removeAttribute("aria-invalid");
-      }
-    }
-
-    renderWishes();
-    updateCount();
-
-    if (toggle) {
-      toggle.addEventListener("click", () => {
-        showAllWishes = !showAllWishes;
-        renderWishes();
-      });
-    }
-
-    if (!form || !nameInput || !messageInput) return;
-
-    nameInput.addEventListener("input", () => setFieldError("name", ""));
-    messageInput.addEventListener("input", () => {
-      setFieldError("message", "");
-      updateCount();
-    });
-
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-
-      const name = nameInput.value.trim();
-      const message = messageInput.value.trim();
-      let firstInvalid = null;
-
-      setFieldError("name", name ? "" : "先留个称呼吧。");
-      setFieldError("message", message ? "" : "还没写祝福呢。");
-
-      if (!name) firstInvalid = nameInput;
-      if (!message) firstInvalid = firstInvalid || messageInput;
-
-      if (firstInvalid) {
-        firstInvalid.focus();
-        return;
+      if (!revealed) {
+        revealed = true;
+        card.classList.add("is-revealed");
+      } else if (!prefersReducedMotion.matches) {
+        card.classList.remove("is-dealing");
+        void card.offsetWidth;
+        card.classList.add("is-dealing");
+        window.clearTimeout(dealTimer);
+        dealTimer = window.setTimeout(() => card.classList.remove("is-dealing"), 500);
       }
 
-      const wish = {
-        id: `wish-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-        name: name.slice(0, MAX_WISH_NAME),
-        message: message.slice(0, MAX_WISH_MESSAGE),
-        at: new Date().toISOString(),
-      };
+      setLabel();
+      if (status) status.textContent = `抽到：${fortune.title}。${fortune.text}`;
+    }
 
-      storedWishes.push(wish);
-      if (storedWishes.length > MAX_STORED_WISHES) {
-        storedWishes = storedWishes.slice(-MAX_STORED_WISHES);
-      }
+    setLabel();
+    card.addEventListener("click", drawFortune);
+  }
 
-      const saved = persistWishes();
-      renderWishes(wish.id);
+  /* ==========================================================================
+     票根盖喜章
+     ========================================================================== */
 
-      form.reset();
-      updateCount();
+  function initTicketStamp(fireConfetti) {
+    const seal = $("[data-ticket-seal]");
+    if (!seal) return;
 
-      if (typeof fireConfetti === "function") fireConfetti(44);
-      showToast(
-        saved ? "祝福已贴上墙，谢谢你！" : "祝福已贴上墙；浏览器没让保存，刷新后会消失。",
-        saved ? 3000 : 4600,
+    const ticket = seal.closest(".ticket");
+    const status = $("[data-ticket-stamp-status]");
+    if (!ticket) return;
+
+    let stampTimer = 0;
+    let stampCount = 0;
+
+    seal.addEventListener("click", () => {
+      stampCount += 1;
+      ticket.classList.remove("is-stamping");
+      void ticket.offsetWidth;
+      ticket.classList.add("is-stamping");
+
+      window.clearTimeout(stampTimer);
+      stampTimer = window.setTimeout(
+        () => ticket.classList.remove("is-stamping"),
+        prefersReducedMotion.matches ? 1600 : 2400,
       );
+
+      if (status) status.textContent = `喜章已盖好，第 ${stampCount} 枚。`;
+      if (typeof fireConfetti === "function") fireConfetti(30);
     });
   }
 
@@ -907,7 +800,8 @@
       initReveal();
 
       const confetti = initConfetti();
-      initWishes(confetti.fire);
+      initFortune();
+      initTicketStamp(confetti.fire);
 
       window.setInterval(() => {
         updateCountdown();
