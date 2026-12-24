@@ -202,34 +202,6 @@ img {
   line-height: 1.2;
 }
 
-.screen__chapter {
-  position: absolute;
-  top: 64px;
-  right: 68px;
-  z-index: 10;
-  margin: 0;
-  text-align: right;
-}
-
-.screen__chapter-cn {
-  display: block;
-  color: var(--gold);
-  font-family: var(--brush);
-  font-size: 27px;
-  letter-spacing: 0.26em;
-  line-height: 1.2;
-}
-
-.screen__chapter-en {
-  display: block;
-  margin-top: 7px;
-  color: rgba(246, 230, 202, 0.45);
-  font-family: var(--latin);
-  font-size: 13px;
-  letter-spacing: 0.24em;
-  line-height: 1.2;
-}
-
 .screen__showcase {
   position: absolute;
   inset: 0;
@@ -275,16 +247,60 @@ img {
   opacity: 0;
   object-fit: cover;
   object-position: 50% 45%;
-  filter: saturate(0.78) sepia(0.14) contrast(1.06) brightness(0.9);
+  filter: blur(10px) saturate(0.7) sepia(0.18) contrast(1.04) brightness(0.86);
   transform: scale(1.03);
-  transition: opacity 1.2s ease;
   pointer-events: none;
   -webkit-user-drag: none;
 }
 
 .moon-gate__photo.is-visible {
+  z-index: 2;
   opacity: 1;
-  animation: screen-photo-drift 9s linear both;
+  filter: blur(0) saturate(0.78) sepia(0.14) contrast(1.06) brightness(0.9);
+  transform: scale(1.075);
+  transition:
+    opacity 1.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+    filter 1.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 10s cubic-bezier(0.2, 0.6, 0.3, 1);
+  will-change: opacity, filter, transform;
+}
+
+.moon-gate__photo.is-incoming {
+  z-index: 3;
+}
+
+.moon-gate__photo.is-visible.photo-enter-blinds,
+.moon-gate__photo.is-visible.photo-enter-page {
+  opacity: 1;
+  transition:
+    opacity 0.22s linear,
+    filter 1.25s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 10s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+@property --photo-blind-fill {
+  syntax: "<percentage>";
+  initial-value: 0%;
+  inherits: false;
+}
+
+.moon-gate__photo.is-visible.photo-enter-blinds {
+  -webkit-mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0 var(--photo-blind-fill),
+    transparent var(--photo-blind-fill) 12.5%
+  );
+  mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0 var(--photo-blind-fill),
+    transparent var(--photo-blind-fill) 12.5%
+  );
+  animation: screen-photo-blinds 1.2s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+}
+
+.moon-gate__photo.is-visible.photo-enter-page {
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  animation: screen-photo-page 1.25s cubic-bezier(0.3, 0.7, 0.25, 1) both;
 }
 
 .moon-gate__vignette {
@@ -503,12 +519,24 @@ img {
   text-align: center;
 }
 
-@keyframes screen-photo-drift {
+@keyframes screen-photo-blinds {
   from {
-    transform: scale(1.03);
+    --photo-blind-fill: 0%;
   }
   to {
-    transform: scale(1.075);
+    --photo-blind-fill: 12.5%;
+  }
+}
+
+@keyframes screen-photo-page {
+  0% {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  }
+  55% {
+    clip-path: polygon(32% 0, 100% 0, 100% 100%, 58% 100%);
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   }
 }
 
@@ -529,8 +557,15 @@ img {
   }
 
   .moon-gate__photo.is-visible {
-    animation: none;
     transform: scale(1.03);
+  }
+
+  .moon-gate__photo.is-visible.photo-enter-blinds,
+  .moon-gate__photo.is-visible.photo-enter-page {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    clip-path: none;
   }
 
   .moon-gate__photo,

@@ -14,7 +14,9 @@
   const PHOTO_INTERVAL = 7000;
   const QUOTE_INTERVAL = 11000;
   const QUOTE_FADE = 320;
-  const PHOTO_FADE_GUARD = 1300;
+  const PHOTO_FADE = 1600;
+  const PHOTO_FADE_GUARD = 1900;
+  const PHOTO_TRANSITION_CLASSES = ["photo-enter-fade", "photo-enter-blinds", "photo-enter-page"];
   const IDLE_DELAY = 2000;
   const QUOTE_PUNCTUATION = "，。；！？、：";
 
@@ -64,6 +66,8 @@
   let quoteFadeTimer = 0;
   let paused = false;
   let photoTimer = 0;
+  let photoFadeTimer = 0;
+  let photoTransitionCursor = 0;
   let quoteTimer = 0;
   let idleTimer = 0;
 
@@ -216,8 +220,14 @@
     });
   }
 
+  function resetPhotoLayer(layer) {
+    layer.classList.remove("is-visible", "is-incoming", ...PHOTO_TRANSITION_CLASSES);
+  }
+
   function showPhotoEmpty() {
-    photoLayers.forEach((layer) => layer.classList.remove("is-visible"));
+    window.clearTimeout(photoFadeTimer);
+    photoFadeTimer = 0;
+    photoLayers.forEach(resetPhotoLayer);
     els.photoEmpty.hidden = false;
   }
 
@@ -232,10 +242,12 @@
       return false;
     }
 
-    const oldLayer = photoLayers[activeLayer];
-    const nextLayer = photoLayers[1 - activeLayer];
+    const isInitial = !photoReady;
+    const nextLayerIndex = isInitial ? 0 : 1 - activeLayer;
+    const oldLayer = isInitial ? null : photoLayers[activeLayer];
+    const nextLayer = photoLayers[nextLayerIndex];
 
-    nextLayer.classList.remove("is-visible");
+    resetPhotoLayer(nextLayer);
     nextLayer.src = image.src;
     nextLayer.alt = `订婚照片 ${safeIndex + 1}`;
     nextLayer.style.objectPosition = image.naturalWidth < image.naturalHeight ? "50% 32%" : "50% 45%";
@@ -247,10 +259,25 @@
     }
 
     void nextLayer.offsetWidth;
-    oldLayer.classList.remove("is-visible");
-    nextLayer.classList.add("is-visible");
+    window.clearTimeout(photoFadeTimer);
+    photoFadeTimer = 0;
 
-    activeLayer = 1 - activeLayer;
+    if (oldLayer) {
+      const transitionClass = PHOTO_TRANSITION_CLASSES[photoTransitionCursor];
+      photoTransitionCursor = (photoTransitionCursor + 1) % PHOTO_TRANSITION_CLASSES.length;
+
+      /* 新图覆盖在旧图之上切换；旧图保持不透明，避免过渡中途变暗。 */
+      nextLayer.classList.add(transitionClass, "is-incoming", "is-visible");
+      photoFadeTimer = window.setTimeout(() => {
+        oldLayer.classList.remove("is-visible");
+        nextLayer.classList.remove("is-incoming", transitionClass);
+        photoFadeTimer = 0;
+      }, PHOTO_FADE);
+    } else {
+      nextLayer.classList.add("is-visible");
+    }
+
+    activeLayer = nextLayerIndex;
     photoIndex = safeIndex;
     photoReady = true;
     els.photoEmpty.hidden = true;
