@@ -1408,13 +1408,6 @@ html:not(.js) .config-notice {
   display: inline;
 }
 
-.story__intro {
-  max-width: 38em;
-  margin: clamp(14px, 1.8vw, 20px) auto 0;
-  text-align: center;
-  text-wrap: balance;
-}
-
 .story {
   position: relative;
   overflow: hidden;
@@ -1690,12 +1683,83 @@ html:not(.js) .config-notice {
   line-height: 1.5;
   letter-spacing: 0.03em;
   text-align: center;
-  text-wrap: balance;
 }
 
-.story__closing > span {
+.story__quote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 4.5em;
+  margin: 0;
+  padding: 0.2em 0.6em 0.1em;
+  border: 0;
+  border-radius: 18px;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 0.22s ease,
+    background-color 0.22s ease,
+    transform 0.22s ease;
+}
+
+.story__quote:hover {
+  color: var(--red);
+  background: rgba(198, 35, 26, 0.045);
+}
+
+.story__quote:active {
+  transform: translateY(1px);
+}
+
+.story__quote:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+
+.story__quote-text {
   display: block;
-  margin-top: 10px;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.story__quote-text::before {
+  content: "“";
+}
+
+.story__quote-text::after {
+  content: "”";
+}
+
+.story__quote-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--red);
+  font-family: var(--utility);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  opacity: 0.78;
+  transition: opacity 0.22s ease;
+}
+
+.story__quote:hover .story__quote-hint,
+.story__quote:focus-visible .story__quote-hint {
+  opacity: 1;
+}
+
+.story__quote-meta {
+  margin-top: 8px;
   color: var(--ink-soft);
   font-family: var(--utility);
   font-size: 10px;
@@ -2846,6 +2910,10 @@ html:not(.js) .config-notice {
     margin-top: 40px;
   }
 
+  .story__quote {
+    min-height: 6em;
+  }
+
   .banquet {
     padding: 60px 0;
   }
@@ -3064,6 +3132,18 @@ html:not(.js) .config-notice {
 
   .countdown {
     width: 88px;
+  }
+}
+
+@media (max-width: 340px) {
+  .story__closing {
+    font-size: 1.19rem;
+    letter-spacing: 0.01em;
+  }
+
+  .story__quote {
+    min-height: 6.15em;
+    padding-inline: 0.15em;
   }
 }
 

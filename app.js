@@ -56,6 +56,19 @@
     { title: "宜 好运", text: "抽到这张，今天的好事算你一份。" },
   ];
 
+  const DEFAULT_STORY_QUOTES = [
+    "不是一时兴起，是想了很久，还是你。",
+    "风吹过四季，抬望眼，依然是你。",
+    "这一程并排，下一程，还是想和你并肩。",
+    "我们慢慢走，把寻常日子走成四季，把四季走成余生。",
+    "人海万千，偏偏与你同路；岁月漫长，幸好与你并肩。",
+    "往后山高水长，身边是你，归途也是你。",
+    "你是我平淡日子里的星光，也是我漫长余生的归途。",
+    "愿朝暮与年岁并往，身边始终是你。",
+    "春天会来，花会再开，而我身边，一直有你。",
+    "人间烟火万千，我最想共度的，是你。",
+  ];
+
   function validateConfig(config) {
     if (!config || typeof config !== "object" || Array.isArray(config)) {
       throw new Error("config.json 的内容必须是一个 JSON 对象。");
@@ -392,6 +405,39 @@
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeAll();
+    });
+  }
+
+  function normalizeStoryQuotes(value) {
+    const items = (Array.isArray(value) ? value : [])
+      .map((item) => String(item ?? "").trim())
+      .filter(Boolean)
+      .slice(0, 24);
+    return items.length >= 2 ? items : DEFAULT_STORY_QUOTES;
+  }
+
+  function initStoryQuote() {
+    const button = $("[data-story-quote]");
+    if (!button) return;
+
+    const text = $("[data-story-quote-text]", button);
+    const status = $("[data-story-quote-status]");
+    if (!text) return;
+
+    const quotes = normalizeStoryQuotes(CONFIG.storyQuotes);
+    let index = 0;
+
+    function showQuote(nextIndex, announce) {
+      index = nextIndex;
+      const quote = quotes[index];
+      text.textContent = quote;
+      button.setAttribute("aria-label", `换一句情话，当前：${quote}`);
+      if (announce && status) status.textContent = `换了一句：${quote}`;
+    }
+
+    showQuote(0, false);
+    button.addEventListener("click", () => {
+      showQuote((index + 1) % quotes.length, true);
     });
   }
 
@@ -792,6 +838,7 @@
       bindContent();
       renderStory();
       initStoryCards();
+      initStoryQuote();
       renderSchedule();
       updateCountdown();
       fitTicketNames();
