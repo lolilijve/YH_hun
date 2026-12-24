@@ -183,16 +183,17 @@
     for (let index = 0; index < PETAL_COUNT; index += 1) {
       const petal = document.createElement("span");
       const duration = 16 + Math.random() * 14;
-      const size = 9 + Math.random() * 11;
+      // 用 vmin 让花瓣相对于屏幕等比放大，在 4K/小屏上都能保持存在感。
+      const size = 2.4 + Math.random() * 2;
 
       petal.className = "petal";
       petal.style.setProperty("--petal-x", `${(Math.random() * 100).toFixed(2)}%`);
-      petal.style.setProperty("--petal-size", `${size.toFixed(1)}px`);
+      petal.style.setProperty("--petal-size", `${size.toFixed(2)}vmin`);
       petal.style.setProperty("--petal-duration", `${duration.toFixed(2)}s`);
       petal.style.setProperty("--petal-delay", `${(-Math.random() * duration).toFixed(2)}s`);
       petal.style.setProperty("--petal-drift", `${((Math.random() * 2 - 1) * 16).toFixed(2)}vw`);
       petal.style.setProperty("--petal-spin", `${(180 + Math.random() * 420).toFixed(0)}deg`);
-      petal.style.setProperty("--petal-opacity", (0.32 + Math.random() * 0.34).toFixed(2));
+      petal.style.setProperty("--petal-opacity", (0.5 + Math.random() * 0.34).toFixed(2));
       petal.style.setProperty("--petal-color", PETAL_COLORS[index % PETAL_COLORS.length]);
       fragment.appendChild(petal);
     }
