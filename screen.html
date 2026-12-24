@@ -9,48 +9,52 @@
 </head>
 <body>
   <main class="screen" data-screen>
-    <div class="screen__curtains" aria-hidden="true"></div>
-
     <div class="screen__frame" data-frame>
-      <div class="screen__pelmet" aria-hidden="true"></div>
-      <div class="screen__glow" aria-hidden="true"></div>
+      <div class="film">
+        <img class="film__photo" data-photo-a alt="">
+        <img class="film__photo" data-photo-b alt="">
+        <div class="film__grade" aria-hidden="true"></div>
+        <div class="film__empty" data-photo-empty hidden>
+          <span class="film__empty-mark" aria-hidden="true">囍</span>
+          <p class="film__empty-title">照片还在路上</p>
+          <p class="film__empty-text">
+            把照片放进 photos/ 文件夹，<br>
+            运行 <code>node tools/build-photo-list.mjs</code> 后刷新。
+          </p>
+        </div>
+      </div>
 
-      <header class="screen__identity">
+      <header class="screen__brand">
         <span class="screen__seal" aria-hidden="true">囍</span>
-        <p class="screen__identity-copy">
-          <span class="screen__names" data-names></span>
-        </p>
+        <div class="screen__brand-copy">
+          <span class="screen__brand-en">The Engagement Picture Show</span>
+          <span class="screen__brand-vol">Vol. 01 · <span data-brand-year>2027</span></span>
+        </div>
       </header>
 
-      <section class="screen__showcase" aria-label="订婚照片与情话">
-        <figure class="projection">
-          <div class="projection__housing">
-            <div class="projection__screen">
-              <img class="projection__photo" data-photo-a alt="">
-              <img class="projection__photo" data-photo-b alt="">
-              <div class="projection__empty" data-photo-empty hidden>
-                <span class="projection__empty-mark" aria-hidden="true">囍</span>
-                <p class="projection__empty-title">照片还在路上</p>
-                <p class="projection__empty-text">
-                  把照片放进 photos/ 文件夹，<br>
-                  运行 <code>node tools/build-photo-list.mjs</code> 后刷新。
-                </p>
-              </div>
-              <div class="projection__vignette" aria-hidden="true"></div>
-            </div>
-          </div>
-          <span class="projection__crest" aria-hidden="true">囍</span>
-        </figure>
+      <div class="screen__ring-wrap" aria-hidden="true">
+        <div class="screen__ring">
+          <svg viewBox="0 0 122 122">
+            <circle class="screen__ring-halo" cx="61" cy="61" r="57"></circle>
+            <circle class="screen__ring-track" cx="61" cy="61" r="50"></circle>
+            <circle class="screen__ring-progress" data-ring-progress cx="61" cy="61" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+          </svg>
+          <span class="screen__ring-core">囍</span>
+        </div>
+        <span class="screen__ring-count" data-ring-count>00 / 00</span>
+      </div>
 
-        <blockquote class="screen-quote" data-quote></blockquote>
+      <section class="screen__title">
+        <p class="screen__kicker">Roll 01 <span class="screen__kicker-dot">·</span> Frame <span data-frame-index>00</span></p>
+        <h1 class="screen__names" data-names></h1>
+        <p class="screen__meta">
+          <span data-date></span>
+          <span class="screen__meta-dot">·</span>
+          <span data-venue></span>
+        </p>
       </section>
 
-      <footer class="screen__footer">
-        <span class="screen__venue-line" aria-hidden="true"></span>
-        <span class="screen__venue" data-venue></span>
-        <span class="screen__date" data-date></span>
-      </footer>
-
+      <blockquote class="screen-quote" data-quote></blockquote>
       <span class="screen__status sr-only" role="status" aria-live="polite" data-status></span>
     </div>
 

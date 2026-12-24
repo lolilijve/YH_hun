@@ -40,6 +40,10 @@
     screen: $("[data-screen]"),
     frame: $("[data-frame]"),
     names: $("[data-names]"),
+    brandYear: $("[data-brand-year]"),
+    frameIndex: $("[data-frame-index]"),
+    ringProgress: $("[data-ring-progress]"),
+    ringCount: $("[data-ring-count]"),
     quote: $("[data-quote]"),
     photoEmpty: $("[data-photo-empty]"),
     venue: $("[data-venue]"),
@@ -163,6 +167,7 @@
     amp.textContent = "&";
     els.names.replaceChildren(document.createTextNode(config.groom), amp, document.createTextNode(config.bride));
 
+    if (els.brandYear) els.brandYear.textContent = config.dateText.slice(0, 4);
     els.venue.textContent = config.venue;
     els.date.textContent = config.dateText;
   }
@@ -222,11 +227,29 @@
     layer.classList.remove("is-visible", "is-incoming", ...PHOTO_TRANSITION_CLASSES);
   }
 
+  function updatePhotoMeta() {
+    const total = photos.length;
+    const shown = photoReady && photoIndex >= 0 ? photoIndex + 1 : 0;
+    const pad = (value) => String(value).padStart(2, "0");
+
+    if (els.frameIndex) els.frameIndex.textContent = shown ? pad(shown) : "00";
+    if (els.ringCount) {
+      els.ringCount.textContent = total ? `${pad(shown)} / ${pad(total)}` : "00 / 00";
+    }
+    if (els.ringProgress) {
+      const circumference = 314.16;
+      const ratio = total && shown ? shown / total : 0;
+      els.ringProgress.style.strokeDasharray = String(circumference);
+      els.ringProgress.style.strokeDashoffset = String(circumference * (1 - ratio));
+    }
+  }
+
   function showPhotoEmpty() {
     window.clearTimeout(photoFadeTimer);
     photoFadeTimer = 0;
     photoLayers.forEach(resetPhotoLayer);
     els.photoEmpty.hidden = false;
+    updatePhotoMeta();
   }
 
   async function showPhotoAt(index) {
@@ -279,6 +302,7 @@
     photoIndex = safeIndex;
     photoReady = true;
     els.photoEmpty.hidden = true;
+    updatePhotoMeta();
     return true;
   }
 
