@@ -1762,7 +1762,7 @@ html:not(.js) .config-notice {
   margin-top: 8px;
   color: var(--ink-soft);
   font-family: var(--utility);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.6;
   letter-spacing: 0.16em;
