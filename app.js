@@ -322,7 +322,6 @@
     if (!list) return;
 
     const tones = ["paper", "red", "gold", "green"];
-    const tilts = [-1.5, 1.2, -0.9, 1.45];
     const story = Array.isArray(CONFIG.story) ? CONFIG.story : [];
     const fragment = document.createDocumentFragment();
 
@@ -331,7 +330,6 @@
       const date = String(item.date ?? "").replace("{date}", dateInfo.dot);
       const li = document.createElement("li");
       li.className = `story-card story-card--${tone}`;
-      li.style.setProperty("--tilt", `${tilts[index % tilts.length]}deg`);
       li.innerHTML = `
         <div class="story-card__top">
           <span class="story-card__no">${String(index + 1).padStart(2, "0")}</span>

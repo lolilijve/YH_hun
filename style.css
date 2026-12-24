@@ -1264,6 +1264,89 @@ html:not(.js) .config-notice {
    我们的故事
    -------------------------------------------------------------------------- */
 
+.story__head {
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.story__title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(24px, 5vw, 72px);
+  align-items: start;
+  margin: clamp(18px, 2vw, 26px) 0 0;
+  color: var(--ink);
+  font-family: var(--display-cn);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: 0.01em;
+}
+
+.story__verse {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.story__verse--late {
+  margin-top: clamp(44px, 6vw, 84px);
+}
+
+.story__cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: clamp(6px, 0.8vw, 10px);
+  color: var(--ink-soft);
+  font-family: var(--display-brush);
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+}
+
+.story__cue::before {
+  content: "";
+  width: clamp(18px, 2.4vw, 28px);
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.65;
+}
+
+.story__verse--late .story__cue {
+  color: var(--red-deep);
+}
+
+.story__statement {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(1.8rem, 4.4vw, 3.4rem);
+  line-height: 1.16;
+  letter-spacing: 0.01em;
+}
+
+.story__line {
+  display: block;
+  white-space: nowrap;
+}
+
+.story__line--accent {
+  color: var(--red);
+}
+
+.story__verse--late .story__statement {
+  color: var(--red);
+  font-family: var(--display-brush);
+  letter-spacing: 0.02em;
+}
+
+.story__intro {
+  max-width: 31em;
+  margin: clamp(16px, 2vw, 26px) 0 0 auto;
+  text-align: left;
+  text-wrap: balance;
+}
+
 .story {
   position: relative;
   overflow: hidden;
@@ -1291,10 +1374,21 @@ html:not(.js) .config-notice {
 }
 
 .story-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 22px);
-  align-items: start;
+  grid-auto-rows: 1fr;
+  gap: 0;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: var(--paper-light);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 8px 10px 0 rgba(198, 35, 26, 0.18);
+  overflow: hidden;
+  isolation: isolate;
 }
 
 .story-card {
@@ -1302,31 +1396,21 @@ html:not(.js) .config-notice {
   --card-fg: var(--ink);
   --card-accent: var(--red);
   --card-muted: rgba(42, 23, 16, 0.62);
-  --card-border: var(--ink);
-  --card-shadow: rgba(198, 35, 26, 0.25);
+  --card-perf: rgba(42, 23, 16, 0.3);
 
   position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 286px;
   padding: clamp(18px, 2vw, 24px) clamp(16px, 1.7vw, 22px) clamp(16px, 2vw, 20px);
   color: var(--card-fg);
   background-color: var(--card-bg);
-  border: 2px solid var(--card-border);
-  border-radius: 3px;
-  box-shadow: 6px 7px 0 var(--card-shadow);
-  rotate: var(--tilt, 0deg);
-  transition: rotate 0.35s var(--ease), translate 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  border: 0;
 }
 
-.story-grid > .story-card:nth-child(even) {
-  margin-top: 28px;
-}
-
-.story-card:hover {
-  rotate: 0deg;
-  translate: 0 -6px;
-  box-shadow: 9px 11px 0 var(--card-shadow);
+.story-card + .story-card {
+  border-left: 1.5px dashed var(--card-perf);
 }
 
 .story-card--red {
@@ -1334,8 +1418,7 @@ html:not(.js) .config-notice {
   --card-fg: var(--paper);
   --card-accent: var(--gold);
   --card-muted: rgba(255, 242, 216, 0.68);
-  --card-border: var(--red-ink);
-  --card-shadow: rgba(42, 23, 16, 0.3);
+  --card-perf: rgba(255, 242, 216, 0.38);
 }
 
 .story-card--gold {
@@ -1343,8 +1426,7 @@ html:not(.js) .config-notice {
   --card-fg: var(--ink);
   --card-accent: var(--red-deep);
   --card-muted: rgba(42, 23, 16, 0.62);
-  --card-border: var(--ink);
-  --card-shadow: rgba(42, 23, 16, 0.18);
+  --card-perf: rgba(42, 23, 16, 0.32);
 }
 
 .story-card--green {
@@ -1352,8 +1434,38 @@ html:not(.js) .config-notice {
   --card-fg: var(--paper);
   --card-accent: var(--gold);
   --card-muted: rgba(255, 242, 216, 0.68);
-  --card-border: var(--green-deep);
-  --card-shadow: rgba(42, 23, 16, 0.28);
+  --card-perf: rgba(255, 242, 216, 0.38);
+}
+
+@media (min-width: 1021px) {
+  .story-grid::before,
+  .story-grid::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: 2;
+    height: 20px;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+  }
+
+  .story-grid::before {
+    top: -2px;
+    background-image:
+      radial-gradient(circle at 25% 0, var(--paper) 8px, transparent 8.5px),
+      radial-gradient(circle at 50% 0, var(--paper) 8px, transparent 8.5px),
+      radial-gradient(circle at 75% 0, var(--paper) 8px, transparent 8.5px);
+  }
+
+  .story-grid::after {
+    bottom: -2px;
+    background-image:
+      radial-gradient(circle at 25% 100%, var(--paper) 8px, transparent 8.5px),
+      radial-gradient(circle at 50% 100%, var(--paper) 8px, transparent 8.5px),
+      radial-gradient(circle at 75% 100%, var(--paper) 8px, transparent 8.5px);
+  }
 }
 
 .story-card__top {
@@ -1428,6 +1540,7 @@ html:not(.js) .config-notice {
   line-height: 1.5;
   letter-spacing: 0.03em;
   text-align: center;
+  text-wrap: balance;
 }
 
 .story__closing > span {
@@ -2314,15 +2427,14 @@ html:not(.js) .config-notice {
 @media (max-width: 1020px) {
   .story-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
   }
 
   .story-card {
     min-height: 230px;
   }
 
-  .story-grid > .story-card:nth-child(even) {
-    margin-top: 24px;
+  .story-card:nth-child(n + 3) {
+    border-top: 1.5px dashed var(--card-perf);
   }
 
   .banquet__grid {
@@ -2382,6 +2494,20 @@ html:not(.js) .config-notice {
 
   .section-intro {
     margin-bottom: 0;
+  }
+
+  .story__title {
+    grid-template-columns: 1fr;
+    row-gap: clamp(24px, 4.5vw, 38px);
+  }
+
+  .story__verse--late {
+    margin-top: 0;
+  }
+
+  .story__intro {
+    max-width: 36em;
+    margin-left: 0;
   }
 
   .hero__flower--c {
@@ -2657,7 +2783,6 @@ html:not(.js) .config-notice {
 @media (max-width: 600px) {
   .story-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
   }
 
   .story-card {
@@ -2665,8 +2790,9 @@ html:not(.js) .config-notice {
     padding: 20px 18px 18px;
   }
 
-  .story-grid > .story-card:nth-child(even) {
-    margin-top: 0;
+  .story-card + .story-card {
+    border-left: 0;
+    border-top: 1.5px dashed var(--card-perf);
   }
 
   .story-card__text {
