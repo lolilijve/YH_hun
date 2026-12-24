@@ -512,7 +512,7 @@ html:not(.js) .config-notice {
 }
 
 .site-header .btn--popper {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 18px;
 }
 
@@ -818,14 +818,10 @@ html:not(.js) .config-notice {
   padding-left: 0;
 }
 
-.ticket__detail + .ticket__detail {
-  border-left: 1px solid rgba(42, 23, 16, 0.32);
-}
-
 .ticket__detail-label {
   color: var(--red);
   font-family: var(--utility);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0.18em;
@@ -865,7 +861,7 @@ html:not(.js) .config-notice {
   padding-top: 10px;
   color: rgba(42, 23, 16, 0.58);
   font-family: var(--utility);
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.11em;
@@ -2355,6 +2351,19 @@ html:not(.js) .config-notice {
   }
 }
 
+@media (max-width: 900px) {
+  .site-nav {
+    gap: 18px;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+}
+
 @media (max-width: 820px) {
   .section-head {
     grid-template-columns: 1fr;
@@ -2405,7 +2414,6 @@ html:not(.js) .config-notice {
   }
 
   .site-header .btn--popper {
-    min-height: 40px;
     padding: 0 15px;
     font-size: 12px;
   }
@@ -2509,12 +2517,11 @@ html:not(.js) .config-notice {
     padding-right: 0;
     padding-left: 0;
     border-top: 1px solid rgba(42, 23, 16, 0.3);
-    border-left: 0;
   }
 
   .ticket__foot {
     padding-top: 9px;
-    font-size: 8.5px;
+    font-size: 9.5px;
     letter-spacing: 0.06em;
   }
 
