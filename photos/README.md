@@ -16,6 +16,6 @@ node tools/build-photo-list.mjs
 
 脚本会生成 `photos/photos.json`，大屏页（`screen.html`）读取的就是这个清单。页面不会自己去扫描文件夹，所以每次增删照片后都要重新运行一次。
 
-## 隐私
+## 公开范围
 
-这个目录里的照片和 `photos.json` 默认被 `.gitignore` 忽略，只留在本地电脑上，不会随页面代码上传到 GitHub。
+这个目录里的照片和 `photos.json` 会随仓库一起上传到 GitHub，在 GitHub Pages 上公开可访问。如果以后不想公开某张照片，把文件从这里删除，重新运行 `node tools/build-photo-list.mjs` 生成 `photos.json`，再提交并推送即可。

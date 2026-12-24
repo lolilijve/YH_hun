@@ -39,7 +39,7 @@
 - 文字全部复用现有 `config.json`：`groom`、`bride`、`date`、`venue`、`storyQuotes`。不新增配置字段。
 - 照片支持 `jpg / jpeg / png / webp / avif`，可放在 `photos/` 的子文件夹中。
 - 新增 `tools/build-photo-list.mjs`，扫描 `photos/` 并生成 `photos/photos.json`（相对路径数组）；页面只读取该清单。
-- `.gitignore` 忽略 `photos/` 下的照片和生成清单，仅保留 `photos/README.md`。照片默认留在本地，GitHub Pages 上只显示无图占位。
+- 照片与 `photos/photos.json` 随仓库提交并公开在 GitHub Pages；原先只在本地播放的约定已按 2026-12-24 晚的用户要求取消。如果以后不想公开某张照片，从 `photos/` 删除后重新生成清单并提交即可。
 - 竖图满屏居中偏上裁切，横图居中裁切。
 
 ## 操作与兜底
