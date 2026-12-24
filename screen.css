@@ -88,6 +88,45 @@ img {
   background-size: 180px 180px;
 }
 
+/* 稀疏落花 */
+.petals {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petal {
+  position: absolute;
+  top: 0;
+  left: var(--petal-x);
+  width: calc(var(--petal-size) * 0.68);
+  height: var(--petal-size);
+  opacity: 0;
+  border-radius: 100% 0 100% 0 / 100% 0 100% 0;
+  background:
+    radial-gradient(120% 120% at 30% 25%, rgba(255, 245, 235, 0.65), transparent 55%),
+    linear-gradient(135deg, var(--petal-color), rgba(255, 229, 207, 0.1) 55%, rgba(108, 26, 30, 0.35));
+  box-shadow: inset -2px -3px 5px rgba(110, 20, 25, 0.18);
+  filter: drop-shadow(0 3px 6px rgba(20, 4, 4, 0.22));
+  transform-origin: center;
+  animation: petal-fall var(--petal-duration) linear var(--petal-delay) infinite;
+  will-change: transform, opacity;
+}
+
+.petal::after {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 1px;
+  height: 74%;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  opacity: 0.6;
+  transform: translateX(-50%) rotate(8deg);
+}
+
 /* 固定 1920×1080 舞台，JS 按视口更新 --screen-scale */
 .screen__frame {
   position: absolute;
@@ -384,21 +423,6 @@ img {
   max-width: 1480px;
 }
 
-.screen__kicker {
-  margin: 0 0 12px;
-  color: #f0bf68;
-  font-family: var(--latin);
-  font-size: 17px;
-  letter-spacing: 0.32em;
-  line-height: 1.2;
-  text-shadow: 0 2px 12px rgba(8, 1, 2, 0.7);
-  text-transform: uppercase;
-}
-
-.screen__kicker-dot {
-  padding: 0 0.25em;
-}
-
 .screen__names {
   margin: 0;
   color: #fff0d4;
@@ -578,7 +602,34 @@ img {
   }
 }
 
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg) rotateY(0deg);
+    opacity: 0;
+  }
+  9% {
+    opacity: var(--petal-opacity);
+  }
+  34% {
+    transform: translate3d(calc(var(--petal-drift) * 0.32), 34vh, 0) rotate(calc(var(--petal-spin) * 0.34)) rotateY(90deg);
+  }
+  68% {
+    transform: translate3d(calc(var(--petal-drift) * 0.74), 72vh, 0) rotate(calc(var(--petal-spin) * 0.68)) rotateY(190deg);
+  }
+  92% {
+    opacity: var(--petal-opacity);
+  }
+  100% {
+    transform: translate3d(var(--petal-drift), 112vh, 0) rotate(var(--petal-spin)) rotateY(250deg);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .petals {
+    display: none;
+  }
+
   .film__photo.is-visible {
     transform: scale(1.035);
   }

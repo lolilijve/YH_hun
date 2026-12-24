@@ -19,6 +19,8 @@
   const PHOTO_TRANSITION_CLASSES = ["photo-enter-fade", "photo-enter-blinds", "photo-enter-page"];
   const IDLE_DELAY = 2000;
   const QUOTE_PUNCTUATION = "，。；！？、：";
+  const PETAL_COUNT = 16;
+  const PETAL_COLORS = ["#f6c7c1", "#f2b3ae", "#f8e0c5", "#e9b768", "#eda17f"];
 
   const DEFAULT_STORY_QUOTES = [
     "不是一时兴起，是想了很久，还是你。",
@@ -41,9 +43,9 @@
     frame: $("[data-frame]"),
     names: $("[data-names]"),
     brandYear: $("[data-brand-year]"),
-    frameIndex: $("[data-frame-index]"),
     ringProgress: $("[data-ring-progress]"),
     ringCount: $("[data-ring-count]"),
+    petals: $("[data-petals]"),
     quote: $("[data-quote]"),
     photoEmpty: $("[data-photo-empty]"),
     venue: $("[data-venue]"),
@@ -172,6 +174,30 @@
     els.date.textContent = config.dateText;
   }
 
+  function createPetals() {
+    if (!els.petals || prefersReducedMotion.matches) return;
+
+    const fragment = document.createDocumentFragment();
+    for (let index = 0; index < PETAL_COUNT; index += 1) {
+      const petal = document.createElement("span");
+      const duration = 16 + Math.random() * 14;
+      const size = 9 + Math.random() * 11;
+
+      petal.className = "petal";
+      petal.style.setProperty("--petal-x", `${(Math.random() * 100).toFixed(2)}%`);
+      petal.style.setProperty("--petal-size", `${size.toFixed(1)}px`);
+      petal.style.setProperty("--petal-duration", `${duration.toFixed(2)}s`);
+      petal.style.setProperty("--petal-delay", `${(-Math.random() * duration).toFixed(2)}s`);
+      petal.style.setProperty("--petal-drift", `${((Math.random() * 2 - 1) * 16).toFixed(2)}vw`);
+      petal.style.setProperty("--petal-spin", `${(180 + Math.random() * 420).toFixed(0)}deg`);
+      petal.style.setProperty("--petal-opacity", (0.32 + Math.random() * 0.34).toFixed(2));
+      petal.style.setProperty("--petal-color", PETAL_COLORS[index % PETAL_COLORS.length]);
+      fragment.appendChild(petal);
+    }
+
+    els.petals.replaceChildren(fragment);
+  }
+
   function showError(error) {
     if (els.frame) els.frame.hidden = true;
     if (els.error) els.error.hidden = false;
@@ -232,7 +258,6 @@
     const shown = photoReady && photoIndex >= 0 ? photoIndex + 1 : 0;
     const pad = (value) => String(value).padStart(2, "0");
 
-    if (els.frameIndex) els.frameIndex.textContent = shown ? pad(shown) : "00";
     if (els.ringCount) {
       els.ringCount.textContent = total ? `${pad(shown)} / ${pad(total)}` : "00 / 00";
     }
@@ -544,6 +569,7 @@
     quotes = config.quotes;
     applyIdentity();
     renderQuote(0);
+    createPetals();
 
     photos = await loadPhotoManifest();
     await initialisePhotos();
